@@ -212,6 +212,16 @@ function createMarkdownRenderer() {
     return defaultFence(tokens, idx, options, env, self);
   };
 
+  const defaultTableOpen = md.renderer.rules.table_open || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options));
+  md.renderer.rules.table_open = (tokens, idx, options, env, self) => {
+    return `<div class="markdown-table-wrapper">${defaultTableOpen(tokens, idx, options, env, self)}`;
+  };
+
+  const defaultTableClose = md.renderer.rules.table_close || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options));
+  md.renderer.rules.table_close = (tokens, idx, options, env, self) => {
+    return `${defaultTableClose(tokens, idx, options, env, self)}</div>`;
+  };
+
   const defaultHeadingOpen = md.renderer.rules.heading_open || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options));
   md.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
     const token = tokens[idx];
