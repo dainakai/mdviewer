@@ -567,19 +567,26 @@ button:disabled {
   color: var(--quote-text);
 }
 
-.markdown-preview table {
-  width: 100%;
-  border-collapse: collapse;
+.markdown-table-wrapper {
+  max-width: 100%;
   margin: 1em 0;
+  overflow-x: auto;
 }
 
-.markdown-preview th,
-.markdown-preview td {
+.markdown-table-wrapper table {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+
+.markdown-table-wrapper th,
+.markdown-table-wrapper td {
   border: 1px solid var(--line);
   padding: 8px 10px;
 }
 
-.markdown-preview th {
+.markdown-table-wrapper th {
   background: var(--surface-2);
 }
 
