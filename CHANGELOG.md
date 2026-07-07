@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.8 - 2026-07-07
+
+### Fixed
+
+- Markdown tables wider than the preview pane now scroll horizontally instead of overflowing out of view.
+
 ## v0.1.7 - 2026-06-30
 
 ### Added
