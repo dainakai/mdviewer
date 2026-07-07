@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.9 - 2026-07-07
+
+### Added
+
+- Added drag and keyboard resizing for the sidebar, with the chosen width restored on restart.
+
 ## v0.1.8 - 2026-07-07
 
 ### Fixed

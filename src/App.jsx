@@ -57,6 +57,12 @@ const MERMAID_THEME_VARIABLES = {
   fontSize: '20px',
   fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
 };
+const SIDEBAR_WIDTH_STORAGE_KEY = 'mdviewer.sidebarWidth';
+const SIDEBAR_DEFAULT_WIDTH = 260;
+const SIDEBAR_MIN_WIDTH = 190;
+const SIDEBAR_MAX_WIDTH = 460;
+const SIDEBAR_KEYBOARD_STEP = 16;
+const WORKSPACE_MIN_WIDTH = 320;
 let mermaidModulePromise = null;
 let assetVersionCounter = 0;
 
@@ -92,6 +98,18 @@ function loadMermaid() {
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
+}
+
+function getSidebarMaxWidth() {
+  if (typeof window === 'undefined') return SIDEBAR_MAX_WIDTH;
+  return Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, window.innerWidth - WORKSPACE_MIN_WIDTH));
+}
+
+function getStoredSidebarWidth() {
+  if (typeof window === 'undefined') return SIDEBAR_DEFAULT_WIDTH;
+  const value = Number(window.localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY));
+  if (!Number.isFinite(value)) return SIDEBAR_DEFAULT_WIDTH;
+  return clamp(value, SIDEBAR_MIN_WIDTH, getSidebarMaxWidth());
 }
 
 function normalizePath(filePath) {
@@ -303,6 +321,7 @@ function App() {
   const [activePaneId, setActivePaneId] = useState('left');
   const [showSplit, setShowSplit] = useState(false);
   const [showSidebar, setShowSidebar] = useState(true);
+  const [sidebarWidth, setSidebarWidth] = useState(getStoredSidebarWidth);
   const [zoom, setZoom] = useState(1);
   const [theme, setTheme] = useState('light');
   const [recentFiles, setRecentFiles] = useState([]);
@@ -600,6 +619,48 @@ function App() {
     api.setTheme(nextTheme);
   }, [theme]);
 
+  const updateSidebarWidth = useCallback((nextWidth) => {
+    setSidebarWidth(clamp(nextWidth, SIDEBAR_MIN_WIDTH, getSidebarMaxWidth()));
+  }, []);
+
+  const handleSidebarResizeStart = useCallback((event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const startX = event.clientX;
+    const startWidth = sidebarWidth;
+
+    const handlePointerMove = (moveEvent) => {
+      updateSidebarWidth(startWidth + moveEvent.clientX - startX);
+    };
+    const handlePointerUp = () => {
+      document.body.classList.remove('is-resizing-sidebar');
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+
+    document.body.classList.add('is-resizing-sidebar');
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+  }, [sidebarWidth, updateSidebarWidth]);
+
+  const handleSidebarResizeKeyDown = useCallback((event) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      updateSidebarWidth(sidebarWidth - SIDEBAR_KEYBOARD_STEP);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      updateSidebarWidth(sidebarWidth + SIDEBAR_KEYBOARD_STEP);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      updateSidebarWidth(SIDEBAR_MIN_WIDTH);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      updateSidebarWidth(getSidebarMaxWidth());
+    }
+  }, [sidebarWidth, updateSidebarWidth]);
+
   const handleWheel = useCallback((event) => {
     if (!event.ctrlKey) return;
     event.preventDefault();
@@ -680,6 +741,18 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    window.localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(sidebarWidth));
+  }, [sidebarWidth]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setSidebarWidth((current) => clamp(current, SIDEBAR_MIN_WIDTH, getSidebarMaxWidth()));
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const unsubscribers = [
@@ -859,7 +932,7 @@ function App() {
         </div>
       </header>
 
-      <main className="main-layout">
+      <main className="main-layout" style={{ '--sidebar-width': `${sidebarWidth}px` }}>
         <aside className={`sidebar ${showSidebar ? '' : 'is-collapsed'}`}>
           <button
             className="sidebar-toggle"
@@ -899,6 +972,22 @@ function App() {
                 </div>
               </section>
             </>
+          )}
+          {showSidebar && (
+            <button
+              className="sidebar-resize-handle"
+              type="button"
+              title="Resize Sidebar"
+              aria-label="Resize Sidebar"
+              aria-orientation="vertical"
+              aria-valuemax={getSidebarMaxWidth()}
+              aria-valuemin={SIDEBAR_MIN_WIDTH}
+              aria-valuenow={sidebarWidth}
+              onDoubleClick={() => updateSidebarWidth(SIDEBAR_DEFAULT_WIDTH)}
+              onKeyDown={handleSidebarResizeKeyDown}
+              onPointerDown={handleSidebarResizeStart}
+              role="separator"
+            />
           )}
         </aside>
 
