@@ -5,6 +5,7 @@ release/
 .cache/
 AGENTS.md
 DEVELOPMENT.md
+tmp/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

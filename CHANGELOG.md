@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.10 - 2026-07-11
+
+### Added
+
+- Added middle-click tab closing.
+- Added an automated visual test fixture for light mode, dark mode, and A4 PDF output, covering tables, math, Mermaid, code, and images.
+
+### Changed
+
+- Improved dark-theme contrast and active-pane styling.
+- Reduced PDF typography and page margins while keeping tables and other wide content within the A4 printable area.
+
 ## v0.1.9 - 2026-07-07
 
 ### Added
