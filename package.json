@@ -1,6 +1,6 @@
 {
   "name": "mdviewer",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "private": false,
   "description": "Desktop Markdown viewer with tabs, split panes, LaTeX math, Mermaid diagrams, and light editing.",
   "desktopName": "mdviewer",
@@ -22,6 +22,7 @@
     "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on tcp:5173 && ELECTRON_RENDERER_URL=http://127.0.0.1:5173 electron .\"",
     "start": "electron .",
     "build": "vite build",
+    "test:visual": "npm run build && node scripts/visual-test.mjs",
     "check": "npm run build && npm audit",
     "dist:dir": "npm run build && electron-builder --dir --publish never",
     "dist:linux": "npm run build && electron-builder --linux AppImage deb --publish never",

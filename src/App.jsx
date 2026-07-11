@@ -1222,6 +1222,11 @@ function Pane({
                   });
                 }}
                 onClick={() => onActivateTab(docId)}
+                onAuxClick={(event) => {
+                  if (event.button !== 1) return;
+                  event.preventDefault();
+                  onCloseTab(docId);
+                }}
                 title={tabDoc.path}
               >
                 <span>{tabDoc.name}</span>

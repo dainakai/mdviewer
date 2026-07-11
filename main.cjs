@@ -20,6 +20,11 @@ const IMAGE_CONTENT_TYPES = new Map([
 ]);
 const STARTUP_UPDATE_CHECK_DELAY_MS = 3500;
 const isDev = Boolean(process.env.ELECTRON_RENDERER_URL);
+const visualTestOutputDir = process.env.MDVIEWER_VISUAL_TEST_DIR;
+
+if (visualTestOutputDir) {
+  app.setPath('userData', path.join(visualTestOutputDir, '.user-data'));
+}
 
 let mainWindow = null;
 let pendingOpenFiles = [];
@@ -318,6 +323,55 @@ function createMainWindow() {
   });
 }
 
+async function waitForVisualTestContent() {
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    const ready = await mainWindow.webContents.executeJavaScript(`Boolean(
+      document.querySelector('.markdown-preview') &&
+      document.querySelector('.mermaid-block svg') &&
+      Array.from(document.images).every((image) => image.complete)
+    )`);
+    if (ready) return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error('Visual test document did not finish rendering.');
+}
+
+async function runVisualTest() {
+  if (!visualTestOutputDir || !mainWindow) return;
+  await waitForVisualTestContent();
+  await fs.mkdir(visualTestOutputDir, { recursive: true });
+
+  const capture = async (name) => {
+    const image = await mainWindow.webContents.capturePage();
+    await fs.writeFile(path.join(visualTestOutputDir, name), image.toPNG());
+  };
+
+  const setVisualTestTheme = async (theme) => {
+    await mainWindow.webContents.executeJavaScript(`
+      if (document.documentElement.dataset.theme !== ${JSON.stringify(theme)}) {
+        document.querySelector('[title="${theme === 'dark' ? 'Dark Mode' : 'Light Mode'}"]')?.click();
+      }
+      document.querySelector('.document-body')?.scrollTo(0, 0);
+    `);
+    await new Promise((resolve) => setTimeout(resolve, 650));
+  };
+
+  await setVisualTestTheme('light');
+  await capture('light.png');
+  await setVisualTestTheme('dark');
+  await capture('dark.png');
+  await setVisualTestTheme('light');
+
+  const pdf = await mainWindow.webContents.printToPDF({
+    printBackground: true,
+    pageSize: 'A4',
+    preferCSSPageSize: true,
+    margins: { marginType: 'none' }
+  });
+  await fs.writeFile(path.join(visualTestOutputDir, 'print-a4.pdf'), pdf);
+  app.quit();
+}
+
 function createMenu() {
   const template = [
     {
@@ -432,6 +486,14 @@ ipcMain.handle('renderer:ready', async () => {
     const queued = [...new Set(pendingOpenFiles)];
     pendingOpenFiles = [];
     sendOpenFiles(queued);
+  }
+  if (visualTestOutputDir) {
+    setTimeout(() => {
+      runVisualTest().catch((error) => {
+        console.error('Visual test failed:', error);
+        app.exit(1);
+      });
+    }, 0);
   }
 });
 
@@ -568,9 +630,7 @@ ipcMain.handle('view:printPdf', async (_event, options = {}) => {
     printBackground: true,
     pageSize: 'A4',
     preferCSSPageSize: true,
-    margins: {
-      marginType: 'default'
-    }
+    margins: { marginType: 'none' }
   });
   await fs.writeFile(pdfFilePath(result.filePath), pdf);
   return true;

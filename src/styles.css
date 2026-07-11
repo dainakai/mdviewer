@@ -33,7 +33,7 @@
   color-scheme: dark;
   --bg: #151816;
   --surface: #1d211f;
-  --surface-2: #2a302c;
+  --surface-2: #272d29;
   --surface-3: #181c1a;
   --surface-4: #202622;
   --editor-bg: #191d1b;
@@ -41,12 +41,12 @@
   --pre-bg: #161a18;
   --quote-bg: #1d2a25;
   --quote-text: #c3d1c9;
-  --line: #333a35;
-  --line-strong: #4a554e;
+  --line: #3b443e;
+  --line-strong: #58645c;
   --text: #e5ebe6;
-  --muted: #9aa69f;
+  --muted: #aab5ae;
   --accent: #70b79d;
-  --accent-soft: #24382f;
+  --accent-soft: #294438;
   --accent-strong: #b7e2d0;
   --link: #83c6dd;
   --warn: #e2ae67;
@@ -365,7 +365,7 @@ button:disabled {
 }
 
 .pane.is-active {
-  outline: 2px solid rgba(47, 125, 100, 0.24);
+  outline: 2px solid color-mix(in srgb, var(--accent) 32%, transparent);
   outline-offset: -2px;
 }
 
@@ -739,7 +739,7 @@ button:disabled {
 @media print {
   @page {
     size: A4;
-    margin: 18mm;
+    margin: 9mm 10mm;
   }
 
   :root,
@@ -799,13 +799,83 @@ button:disabled {
     padding: 0;
     background: #ffffff;
     color: #111111;
-    font-size: 16px;
+    font-size: 10pt;
+    line-height: 1.45;
   }
 
   .markdown-preview img,
   .markdown-preview pre.hljs,
   .mermaid-block {
     content-visibility: visible;
+  }
+
+  .markdown-preview h1,
+  .markdown-preview h2,
+  .markdown-preview h3,
+  .markdown-preview h4,
+  .markdown-preview h5,
+  .markdown-preview h6 {
+    break-after: avoid-page;
+  }
+
+  .markdown-preview h1 { font-size: 19pt; }
+  .markdown-preview h2 { font-size: 15pt; }
+  .markdown-preview h3 { font-size: 12pt; }
+
+  .markdown-table-wrapper,
+  .markdown-preview pre.hljs,
+  .mermaid-block,
+  .katex-display {
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  .markdown-table-wrapper table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 8pt;
+  }
+
+  .markdown-table-wrapper th,
+  .markdown-table-wrapper td {
+    padding: 4px 5px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .markdown-preview pre.hljs {
+    padding: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    break-inside: avoid-page;
+  }
+
+  .mermaid-block {
+    padding: 8px;
+    break-inside: avoid-page;
+  }
+
+  .mermaid-block .mermaid {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .mermaid-block svg {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  .katex-display > .katex {
+    max-width: 100%;
+    font-size: 0.88em;
+  }
+
+  .markdown-preview img {
+    max-height: 245mm;
+    object-fit: contain;
+    break-inside: avoid-page;
   }
 }
 
